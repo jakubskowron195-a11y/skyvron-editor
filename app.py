@@ -77,9 +77,16 @@ def mix_background_music(video, music_path: Path, volume: float, keep_original: 
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
 
 def image_to_ken_burns_clip(img_path: Path, duration: float = 4.0):
+    from PIL import ImageOps
     from moviepy import ImageClip
 
-    base = ImageClip(str(img_path)).with_duration(duration)
+    clean_path = img_path.with_name(f"clean_{img_path.stem}.jpg")
+    with Image.open(img_path) as im:
+        im = ImageOps.exif_transpose(im).convert("RGB")
+        im.thumbnail((1920, 1920), Image.Resampling.LANCZOS)
+        im.save(clean_path, "JPEG", quality=90)
+
+    base = ImageClip(str(clean_path)).with_duration(duration)
     base = crop_to_vertical(base)
     zoomed = base.resized(lambda t: 1.0 + 0.12 * (t / duration))
     return zoomed.cropped(
@@ -88,6 +95,7 @@ def image_to_ken_burns_clip(img_path: Path, duration: float = 4.0):
         width=TARGET_W,
         height=TARGET_H,
     )
+
 
 def assemble_vertical_video(
     video_paths: list[Path],
