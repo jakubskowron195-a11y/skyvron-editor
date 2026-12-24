@@ -378,7 +378,7 @@ if run:
     caption_out = OUTPUT / f"{stem}_opis.txt"
 
     progress = st.progress(0, text="AI analizuje polecenie i montuje 9:16...")
-try:
+    try:
     import re
     from PIL import ImageDraw, ImageFont
 
