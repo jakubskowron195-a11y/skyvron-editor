@@ -409,12 +409,12 @@ try:
         draw.text((tx, ty), overlay_text[:28], font=fnt, fill=(255, 255, 255, 255))
         ov_path = video_out.with_name("overlay_txt.png")
         ov_img.save(ov_path, "PNG")
-            final_c = CompositeVideoClip([v_clip, ImageClip(str(ov_path)).with_duration(v_clip.duration)])
-            tmp_out = video_out.with_name("tmp_captioned.mp4")
-            final_c.write_videofile(str(tmp_out), fps=30, codec="libx264", audio_codec="aac", preset="ultrafast", logger=None)
-            v_clip.close()
-            final_c.close()
-            tmp_out.replace(video_out)
+         final_c = CompositeVideoClip([v_clip, ImageClip(str(ov_path)).with_duration(v_clip.duration)])
+         tmp_out = video_out.with_name("tmp_captioned.mp4")
+         final_c.write_videofile(str(tmp_out), fps=30, codec="libx264", audio_codec="aac", preset="ultrafast", logger=None)
+         v_clip.close()
+         final_c.close()
+         tmp_out.replace(video_out)
 
 
 
