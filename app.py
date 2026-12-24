@@ -379,19 +379,19 @@ if run:
 
     progress = st.progress(0, text="AI analizuje polecenie i montuje 9:16...")
     try:
-    import re
-    from PIL import ImageDraw, ImageFont
-
-    m_cap = re.search(r"(?:napis|text|tytuł|title|hook)\s*:\s*(.+)", topic or "", flags=re.IGNORECASE)
-    overlay_text = m_cap.group(1).strip().upper() if m_cap else ""
-
-    assemble_vertical_video(
-        saved_videos,
-        music_path,
-        music_volume,
-        keep_original,
-        video_out,
-    )
+        import re
+        from PIL import ImageDraw, ImageFont
+    
+        m_cap = re.search(r"(?:napis|text|tytuł|title|hook)\s*:\s*(.+)", topic or "", flags=re.IGNORECASE)
+        overlay_text = m_cap.group(1).strip().upper() if m_cap else ""
+    
+        assemble_vertical_video(
+            saved_videos,
+            music_path,
+            music_volume,
+            keep_original,
+            video_out,
+        )
 
     
 
