@@ -377,8 +377,14 @@ if run:
     cover_out = OUTPUT / f"{stem}_cover.png"
     caption_out = OUTPUT / f"{stem}_opis.txt"
 
-    progress = st.progress(0, text="Sklejanie i kadrowanie do 9:16…")
+        progress = st.progress(0, text="AI analizuje polecenie i montuje 9:16...")
     try:
+        import re
+        from PIL import ImageDraw, ImageFont
+
+        m_cap = re.search(r"(?:napis|text|tytuł|title|hook)\s*:\s*(.+)", topic or "", flags=re.IGNORECASE)
+        overlay_text = m_cap.group(1).strip().upper() if m_cap else ""
+
         assemble_vertical_video(
             saved_videos,
             music_path,
@@ -386,6 +392,30 @@ if run:
             keep_original,
             video_out,
         )
+
+        if overlay_text:
+            from moviepy import VideoFileClip, ImageClip, CompositeVideoClip
+            v_clip = VideoFileClip(str(video_out))
+            ov_img = Image.new("RGBA", (v_clip.w, v_clip.h), (0, 0, 0, 0))
+            draw = ImageDraw.Draw(ov_img)
+            try:
+                fnt = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 58)
+            except Exception:
+                fnt = ImageFont.load_default()
+            bbox = draw.textbbox((0, 0), overlay_text[:28], font=fnt)
+            tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+            tx, ty = (v_clip.w - tw) // 2, 220
+            draw.rounded_rectangle([tx - 24, ty - 14, tx + tw + 24, ty + th + 18], radius=18, fill=(0, 0, 0, 200))
+            draw.text((tx, ty), overlay_text[:28], font=fnt, fill=(255, 255, 255, 255))
+            ov_path = video_out.with_name("overlay_txt.png")
+            ov_img.save(ov_path, "PNG")
+            final_c = CompositeVideoClip([v_clip, ImageClip(str(ov_path)).with_duration(v_clip.duration)])
+            tmp_out = video_out.with_name("tmp_captioned.mp4")
+            final_c.write_videofile(str(tmp_out), fps=30, codec="libx264", audio_codec="aac", preset="ultrafast", logger=None)
+            v_clip.close()
+            final_c.close()
+            tmp_out.replace(video_out)
+
         duration = probe_duration(video_out)
     except Exception as exc:
         progress.empty()
