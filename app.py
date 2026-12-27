@@ -143,7 +143,9 @@ def fetch_pixabay_videos(pixabay_key: str, query: str, tmpdir: str, count: int =
             chosen = videos.get("medium") or videos.get("small") or videos.get("large")
             if chosen and chosen.get("url"):
                 out_p = os.path.join(tmpdir, f"pixabay_{idx}.mp4")
-                urllib.request.urlretrieve(chosen["url"], out_p)
+                               v_req = urllib.request.Request(chosen["url"], headers={"User-Agent": "Mozilla/5.0"})
+                open(out_p, "wb").write(urllib.request.urlopen(v_req, timeout=15).read())
+
                 downloaded.append(out_p)
         return downloaded
     except Exception:
